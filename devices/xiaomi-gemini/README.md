@@ -82,16 +82,31 @@ tools/wild-release checks it against DEVICE_SYSTEM_SIZE on every build.
 ## Charging: the recovery is the charger until proven otherwise
 
 On mainline-derived kernels this phone historically could not charge:
-postmarketOS charges it by booting a recovery. The msm8996-mainline tree
-this port pins carries an SMBCHG driver for the PMI8994 charger block
-(CONFIG_CHARGER_QCOM_SMBCHG=y in postmarketOS's config, pinned again in
-kernel/msm8996/wildos-msm8996.config), so charging under Wild OS is a
-testable question, not a known impossibility — but it is unproven on
-gemini, and the fuel gauge (battery percentage) is a separate, also
-unproven piece. Until Stage 2 tests say otherwise: keep a working
-recovery on the phone, treat it as the charger, and do all bench work
-tethered. The full research notes are in the port workspace's
-BUILD-LOG.md.
+postmarketOS charges it by booting a recovery. The pinned
+msm8996-mainline tree is better equipped than that history suggests
+(verified against the tree itself, 2027-01-01; the full analysis is
+the port workspace's CHARGING.md):
+
+- It carries both the SMBCHG charger driver (qcom-smbchg) and a fuel
+  gauge driver for the PMI8994/PMI8996 FG block (qcom-fg), with the
+  device tree nodes to match; msm8996-xiaomi-common.dtsi already
+  enables both against the gemini battery profile, and
+  kernel/msm8996/wildos-msm8996.config pins both drivers built in, so
+  charging and battery percentage exist from the unlock screen on.
+- One real bug found and fixed in kernel/msm8996/patches-wildos/:
+  the Xiaomi common file never included pmi8996.dtsi, so both blocks
+  bound with their PMI8994 driver data — wrong charge-current tables
+  in the charger, wrong FG SRAM register map in the gauge. The patch
+  adds the include, as the OnePlus and Sony msm8996 files already do.
+
+None of it has run on hardware. Whether the pair actually charges a
+BM22, at what rate, and whether the gauge's percentage is honest are
+Stage 1/2 questions (test 5 below). Until they are answered: keep a
+working recovery on the phone, treat it as the charger, and do all
+bench work tethered. What the stack deliberately does not have: the
+SMB1351 parallel charger (Quick Charge 3 rates) and any QC
+negotiation — this is plain 5 V charging, up to the battery profile's
+3 A fast-charge limit.
 
 ## To test on the Mi 5
 
