@@ -1,7 +1,7 @@
 # Xiaomi Mi 5 (gemini)
 
-Bring-up scaffold, planned for the port's Stage 1 (PORTING-SPEC.md in the
-port workspace). Kernel: our msm8996 kernel (`linux-image-6.19-msm8996-wildos`,
+Bring-up scaffold, planned for the port's Stage 1. Kernel: our msm8996
+kernel (`linux-image-6.19-msm8996-wildos`,
 kernel/msm8996). Flashing: fastboot. Nothing in this directory has run on a
 phone yet; every value below names its source, and the ones no source covers
 are marked TODO for capture from the real unit in Stage 0.
@@ -16,7 +16,7 @@ Xiaomi Mi 5 (2016): Snapdragon 820 (MSM8996, 2+2 Kryo cores), 5.15" JDI
 UFS storage. 3 GB RAM / 32 or 64 GB storage, or 4 GB / 128 GB (Pro). The
 3 GB base model is below every device Wild OS runs on today (6 GB and up);
 whether the shell is comfortable there is an open question for the
-maintainer (PORTING-SPEC.md D.3).
+maintainer.
 
 ## Partitions (no slots)
 
@@ -52,6 +52,24 @@ newer msm8996 phones that do).
 The system image must fit 3221225472 bytes with its hash tree;
 tools/wild-release checks it against DEVICE_SYSTEM_SIZE on every build.
 
+## Porting notes
+
+- **Slots and rollback are undecided, on purpose.** Wild OS's update
+  design (docs/updates.md) wants a bad update to roll back by itself;
+  a phone without slots needs its own answer to that before it can be
+  offered to people. The decision waits until the phone boots, so
+  DEVICE_SLOT_BACKEND in device.conf is empty, tools/build.sh refuses
+  to build an image for a device that sets it empty, and bring-up
+  proceeds on install-once images. The candidates are the ones named
+  in device.conf: single-slot in-place updates, or a GPT carved
+  inside userdata on the oriole pattern.
+- **Validation state (2027-01-01): compile-level only.** The gemini
+  device tree (qcom/msm8996-xiaomi-gemini.dtb) compiles against the
+  pinned kernel config, and the five module groups this port depends
+  on build: the MSM display/GPU driver, the JDI panel driver, ath10k,
+  erofs and dm-verity. Nothing in this directory has run on hardware;
+  "To test on the Mi 5" below is the order of work once it does.
+
 ## How others use these partitions
 
 - **postmarketOS** (pmaports `device-xiaomi-gemini`, now in
@@ -77,15 +95,14 @@ tools/wild-release checks it against DEVICE_SYSTEM_SIZE on every build.
   reason.
 - Unlocking is Xiaomi's classic Mi Unlock flow with the 168-hour wait;
   the installer never relocks, here as everywhere (docs/installer.md).
-  Stage 0 of the porting spec covers binding, backup and the way back.
+  Stage 0 (test 1 below) covers binding, backup and the way back.
 
 ## Charging: the recovery is the charger until proven otherwise
 
 On mainline-derived kernels this phone historically could not charge:
 postmarketOS charges it by booting a recovery. The pinned
 msm8996-mainline tree is better equipped than that history suggests
-(verified against the tree itself, 2027-01-01; the full analysis is
-the port workspace's CHARGING.md):
+(verified against the tree itself, 2027-01-01):
 
 - It carries both the SMBCHG charger driver (qcom-smbchg) and a fuel
   gauge driver for the PMI8994/PMI8996 FG block (qcom-fg), with the

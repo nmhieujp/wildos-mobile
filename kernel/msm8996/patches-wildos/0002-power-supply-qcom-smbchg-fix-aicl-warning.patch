@@ -5,8 +5,8 @@ assigned in that handler — the failure value is ilim, from
 smbchg_usb_get_ilim(). clang flags it (-Wuninitialized) and the
 printed errno would be stack garbage. Print ilim and drop the dead
 variable. Found while compile-validating the msm8996 family against
-the pinned tree (port workspace CHARGING.md); the warning is gone
-with this applied. Cosmetic — the handler's behaviour is unchanged.
+the pinned tree; the warning is gone with this applied. Cosmetic —
+the handler's behaviour is unchanged.
 
 ---
  drivers/power/supply/qcom-smbchg.c | 3 +--

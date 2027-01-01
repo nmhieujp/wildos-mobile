@@ -11,7 +11,7 @@
 #   has neither slots nor a second boot LUN (device.conf, DEVICE_SLOT_BACKEND).
 # - No fingerprint or NFC actions: the FPC sensor and the capacitive keys
 #   have no mainline support on gemini, and the NFC controller's support
-#   under Wild OS's neard stack is unverified (PORTING-SPEC.md B.0/B.3).
+#   under Wild OS's neard stack is unverified.
 # - No first-boot firmware-copy services yet: fajita's copy calibration
 #   and modem files off vendor/persist with fajita-specific paths. The
 #   gemini equivalents are Stage 2/4 work, listed in the README.
@@ -31,7 +31,7 @@ actions:
       - hexagonrpcd
       # The IMS data service the modem asks for its ims bearer. Kept for
       # the Stage 4 modem experiment; telephony on msm8996 is not
-      # expected to work out of the box (PORTING-SPEC.md B.3).
+      # expected to work out of the box.
       - 81voltd
 
   # Development image: root on the USB serial console for bring-up.

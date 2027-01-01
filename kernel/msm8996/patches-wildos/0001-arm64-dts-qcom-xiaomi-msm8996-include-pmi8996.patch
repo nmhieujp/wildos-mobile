@@ -22,8 +22,7 @@ gemini's own qcom,pmic-id in msm8996-xiaomi-gemini.dts is defined
 after the include and still wins, so ABL's device-tree selection is
 unchanged. Validated by compiling msm8996-xiaomi-gemini.dtb with
 this patch applied: charger@1000 and fuel-gauge@4000 come out with
-the pmi8996 compatibles, status okay, monitored-battery intact
-(port workspace CHARGING.md).
+the pmi8996 compatibles, status okay, monitored-battery intact.
 
 ---
  arch/arm64/boot/dts/qcom/msm8996-xiaomi-common.dtsi | 1 +

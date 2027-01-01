@@ -16,9 +16,8 @@
 #
 # STATUS: written for the port's Stage 1; not yet run end to end. The
 # config fragments and the gemini device tree were validated against
-# mainline's linux-6.19.y (see the port workspace's BUILD-LOG.md); the
-# pinned tree adds the msm8996 patch stack (SMBCHG and friends) on top
-# of 6.19.5.
+# mainline's linux-6.19.y; the pinned tree adds the msm8996 patch
+# stack (SMBCHG and friends) on top of 6.19.5.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
