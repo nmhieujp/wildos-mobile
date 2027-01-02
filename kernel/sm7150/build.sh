@@ -72,11 +72,19 @@ $K olddefconfig >/dev/null
 # of it (DRM_MSM=m, ATH10K=m — see wildos-sm7150.config), and it
 # carries dead lines of its own (CONFIG_TOUCHSCREEN_ST_FTS_V521
 # names no symbol in this tree).
+# A "=n" line also passes when the symbol is absent from .config
+# entirely: kconfig writes no "# is not set" line for a symbol whose
+# parent menu is off (wildos-base's CONFIG_KVM=n and
+# CONFIG_NUMA_BALANCING=n are exactly that on this tree — the
+# validation build, 2027-01-02, recorded both as known artefacts,
+# and the first end-to-end build then failed on them). Absent can
+# only mean "not enabled", which is all "=n" asks for; a renamed
+# symbol is still caught for =y/=m lines, which are checked exact.
 bad=0
 while IFS= read -r line; do
     line=${line#"${line%%[![:space:]]*}"}
     case $line in
-        CONFIG_*=n) grep -qx "# ${line%=n} is not set" .config || { echo "dropped: $line" >&2; bad=1; } ;;
+        CONFIG_*=n) grep -qx "# ${line%=n} is not set" .config || ! grep -q "^${line%=n}=" .config || { echo "dropped: $line" >&2; bad=1; } ;;
         CONFIG_*=*) grep -qx "$line" .config || { echo "dropped: $line" >&2; bad=1; } ;;
     esac
 done < <(cat "$repo/kernel/wildos-base.config" "$here/wildos-sm7150.config")
