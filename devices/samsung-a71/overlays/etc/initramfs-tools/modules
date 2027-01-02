@@ -10,10 +10,10 @@
 dm_crypt
 # The disk unlock screen: the display (MSM DRM; the A71 device tree's
 # simple-framebuffer is the bring-up path until a panel driver
-# exists) and the touchscreen. The touchscreen entry is the in-tree
-# ST FTS driver (stmfts), the candidate for the A71's ST part —
-# the PR #44 device tree has no touchscreen node yet, so nothing
-# binds it today; it is listed so the module is in the initramfs
-# when the node lands.
+# exists). No touchscreen module is listed: the gap pass against
+# this unit's downstream FDT (2027-01-02) showed the touchscreen is
+# a Samsung sec_ts part (i2c7, 0x48, Y771 firmware) with no driver
+# in mainline, so nothing can bind it yet — the stmfts module that
+# stood here was for an ST part this unit does not have, and the
+# unlock screen is reached over the USB serial console instead.
 msm
-stmfts
