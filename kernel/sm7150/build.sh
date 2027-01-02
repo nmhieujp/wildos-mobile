@@ -102,7 +102,8 @@ rm -f "$stage/usr/lib/modules/$rel/build" "$stage/usr/lib/modules/$rel/source"
 depmod -b "$stage/usr" "$rel"
 cp arch/arm64/boot/Image.gz "$stage/boot/vmlinuz-$rel"
 cp .config "$stage/boot/config-$rel"
-cp arch/arm64/boot/dts/qcom/sm7150-samsung-a715f.dtb "$stage/usr/lib/linux-image-$rel/"
+mkdir -p "$stage/usr/lib/linux-image-$rel/qcom"
+cp arch/arm64/boot/dts/qcom/sm7150-samsung-a715f.dtb "$stage/usr/lib/linux-image-$rel/qcom/"
 for step in postinst postrm; do
     cat > "$stage/DEBIAN/$step" <<EOF
 #!/bin/sh
