@@ -115,7 +115,7 @@ run_in_container() {
     local args=(run --rm -i -v "$REPO_ROOT:/src" -w /src -e WILDOS_IN_CONTAINER=1)
     [ -n "${WILDOS_JOBS:-}" ] && args+=(-e "WILDOS_JOBS=$WILDOS_JOBS")
     local kv
-    for kv in WILDOS_UPDATE_KEYS WILDOS_KEYRING_KEYS; do
+    for kv in WILDOS_UPDATE_KEYS WILDOS_KEYRING_KEYS WILDOS_DEV_IMAGE; do
         [ -n "${!kv:-}" ] && args+=(-e "$kv=${!kv}")
     done
     # A local upstream checkout (tools/fetch-upstream.sh), mounted read-only.
@@ -194,6 +194,18 @@ cmd_image() {
     fi
     mkdir -p "$staging/debs"
     cp "$out_root/debs/$DEVICE_ARCH"/*.deb "$staging/debs/"
+
+    # A device may set DEVICE_SLOT_BACKEND to an empty value to say no
+    # backend fits (a phone without A/B slots); the slot_backend tag
+    # below would otherwise silently substitute gpt for it. Stop
+    # instead — unless this is a development image (WILDOS_DEV_IMAGE=1),
+    # which is how a slotless phone builds the image for its first
+    # start. An unset variable keeps the default, and every device
+    # that sets a backend sets a real one, so nothing else changes.
+    if [ "${DEVICE_SLOT_BACKEND+x}" = x ] && [ -z "$DEVICE_SLOT_BACKEND" ] \
+        && [ "${WILDOS_DEV_IMAGE:-0}" != "1" ]; then
+        die "device $device: DEVICE_SLOT_BACKEND is set but empty (no slot backend); not building an image (WILDOS_DEV_IMAGE=1 builds a development image anyway)"
+    fi
 
     # Updates are signed (docs/updates.md). The image gets the certificates
     # only; the keys stay under build/, which git ignores. WILDOS_UPDATE_KEYS
