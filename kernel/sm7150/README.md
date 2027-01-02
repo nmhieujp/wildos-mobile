@@ -28,8 +28,11 @@ tree itself) found in the upstream config, recorded here so they
 are not rediscovered the hard way:
 
 - `sm7150.config`'s `CONFIG_TOUCHSCREEN_ST_FTS_V521=y` names no
-  symbol in this tree — olddefconfig drops it silently. The in-tree
-  ST FTS driver is STMFTS; `wildos-sm7150.config` pins that instead.
+  symbol in this tree — olddefconfig drops it silently. (An STMFTS
+  pin stood here briefly; the 2027-01-02 downstream-FDT gap pass
+  showed this unit's touchscreen is a Samsung sec_ts part with no
+  mainline driver, so the pin was removed — see
+  `wildos-sm7150.config` and patches-wildos/0002.)
   (build.sh therefore checks only the Wild OS fragments, never the
   tree's own fragment: Wild OS overrides parts of it on purpose,
   and it carries dead lines like this one.)

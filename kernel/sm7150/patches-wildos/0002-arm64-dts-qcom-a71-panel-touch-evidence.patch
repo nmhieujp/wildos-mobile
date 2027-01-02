@@ -1,0 +1,65 @@
+arm64: dts: qcom: sm7150-samsung-a715f: record this unit's panel and touchscreen from its downstream FDT
+
+A DTS gap pass against the port's own unit (downstream FDT pulled
+with the full backup on 2027-01-02) corrected two scaffold
+assumptions, and this patch records the evidence in the tree
+itself; it changes comments only, no nodes:
+
+- Touchscreen: the enabled downstream node on i2c7 (i2c@a84000)
+  is touchscreen@48, compatible "sec,sec_ts", firmware
+  "tsp_sec/y771_a71*.bin", IRQ on TLMM GPIO 9. The imagis
+  IST40xx node at 0x50 is disabled downstream and names project
+  a70s. There is no mainline sec_ts driver in the pinned tree,
+  so no touchscreen node is added and touch will not work at
+  first boot. The st_fts/synaptics guesses are dropped, and
+  kernel/sm7150's STMFTS pin went with them.
+- Panel: ss_dsi_panel_S6E3FA9_AMB667UM06_FHD (S6E3FA9,
+  1080x2400, downstream supplies vddi and vddr). The pinned
+  tree has no S6E3FA9 driver, so the simple-framebuffer stays
+  the first-boot display path and no panel node is added.
+
+--- a/arch/arm64/boot/dts/qcom/sm7150-samsung-a715f.dts
++++ b/arch/arm64/boot/dts/qcom/sm7150-samsung-a715f.dts
+@@ -62,6 +62,18 @@
+ 		#address-cells = <2>;
+ 		#size-cells = <2>;
+ 		ranges;
++		/*
++		 * Display, measured on the port's own unit (downstream
++		 * FDT from the full backup, 2027-01-02): the panel is
++		 * ss_dsi_panel_S6E3FA9_AMB667UM06_FHD (Samsung S6E3FA9,
++		 * 1080x2400), with downstream panel supplies named
++		 * vddi and vddr. The pinned tree has no S6E3FA9 panel
++		 * driver (the closest Samsung drivers are S6E3FA7 and
++		 * S6E3FC2X01, neither of which is this panel), so there
++		 * is deliberately no panel node yet: this
++		 * simple-framebuffer is the first-boot display path,
++		 * and a real panel node waits for an S6E3FA9 driver.
++		 */
+ 		framebuffer@9c000000 {
+ 			compatible = "simple-framebuffer";
+ 			reg = <0x0 0x9c000000 0x0 (1080 * 2400 * 4)>;
+@@ -579,9 +591,20 @@
+ 	clock-frequency = <100000>;
+ 	status = "okay";
+ 
+-	// st_fts@49
+-	// synaptics_dsx@20
+-	// touchscreen@48
++	/*
++	 * Touchscreen, measured on the port's own unit (downstream FDT
++	 * from the full backup, 2027-01-02): the enabled node on this
++	 * bus (i2c@a84000) is touchscreen@48, compatible "sec,sec_ts"
++	 * (Samsung SEC touch, firmware "tsp_sec/y771_a71*.bin", IRQ on
++	 * TLMM GPIO 9, AVDD from the tsp_ldo regulator). A second node,
++	 * touchscreen@50 "imagis,ist40xx-ts", is status="disabled"
++	 * downstream and names project a70s, so it is not this unit.
++	 * There is no mainline driver for sec,sec_ts in the pinned
++	 * tree, so there is deliberately no touchscreen node here yet:
++	 * touch will NOT work at first boot until a sec_ts driver
++	 * exists. The earlier st_fts@49 / synaptics_dsx@20 guesses on
++	 * this bus were not this unit's hardware and are dropped.
++	 */
+ };
+ 
+ // NOTE: i2c9 is enabled downstream but no device is connected

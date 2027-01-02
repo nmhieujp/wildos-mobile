@@ -100,8 +100,15 @@ the phone: `persist`, `modemst1`, `modemst2`, `fsg`, `efs`,
     leaves them unwritten; same artefacts as the gemini
     validation). Two real catches, both recorded in
     kernel/sm7150/README.md: upstream's ST_FTS_V521 symbol does
-    not exist (STMFTS pinned instead) and ATH10K cannot be `y`
-    (pinned `m`).
+    not exist and ATH10K cannot be `y` (pinned `m`). A later
+    2027-01-02 gap pass against this unit's downstream FDT
+    removed the STMFTS pin that stood here: the unit's enabled
+    touchscreen is Samsung sec_ts (Y771 firmware), which has no
+    mainline driver in the pinned tree — see
+    patches-wildos/0002. Touch is therefore expected NOT to work
+    at first boot; the panel is an S6E3FA9, likewise without a
+    mainline driver, so the simple-framebuffer is the display
+    path.
   - The A71 device tree compiled clean:
     `sm7150-samsung-a715f.dtb`, 89,446 bytes, no dtc warnings —
     PR #44's v6.14-era tree needed no adaptation against the
@@ -114,7 +121,8 @@ the phone: `persist`, `modemst1`, `modemst2`, `fsg`, `efs`,
     `drivers/gpu/drm/msm` → msm.ko, `drivers/net/wireless/ath/
     ath10k` → ath10k_core.ko + ath10k_snoc.ko, `fs/erofs` →
     erofs.ko, `drivers/md` → dm-verity.ko, `drivers/input/
-    touchscreen` → stmfts.ko; and the built-in charger/gauge
+    touchscreen` → stmfts.ko (built then as a candidate; the
+    pin was dropped later on 2027-01-02, see above); and the built-in charger/gauge
     directory build produced qcom_smbx.o and qcom_qg.o.
   - Not built: vmlinux/Image.gz (a full defconfig-class build is
     hours on the 4-core validation VM; the gemini validation made
@@ -146,9 +154,12 @@ In Stage order; none of it can be checked in the VM.
    Download-mode restore drill, timed, before any test kernel.
 3. First test boot (microSD rootfs): kernel log, USB serial shell,
    per docs/device-bringup.md. Success is an initramfs shell.
-4. Display/touch: simple-framebuffer first; then the panel node
-   (panel identity from the downstream FDT) and the ST FTS
-   touchscreen node on i2c7.
+4. Display/touch: simple-framebuffer first. Panel identity is
+   now known from the downstream FDT (S6E3FA9, supplies vddi /
+   vddr) but the pinned tree has no S6E3FA9 driver, and the
+   touchscreen is Samsung sec_ts, likewise driverless in
+   mainline — both wait for drivers, not just nodes
+   (patches-wildos/0002 records the evidence in the DTS).
 5. Charging: does the battery charge under Wild OS, at what rate,
    and does anything report its state? Compare against
    charge-in-recovery.
