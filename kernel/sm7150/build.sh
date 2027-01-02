@@ -136,8 +136,15 @@ mkdir -p "$fstage/DEBIAN" "$fstage/usr/lib/firmware"
 while read -r hash path; do
     case $hash in ''|\#*) continue ;; esac
     [ "$hash" != TODO ] || { echo "firmware.list: $path has no hash yet (see the file)" >&2; exit 1; }
-    curl -fsSL -o "$cache/fw-${path##*/}" \
-        "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/$path?h=$LINUX_FIRMWARE_TAG"
+    # Cache first, as tools/kernel.sh's firmware fetch does: a
+    # cached blob that matches its pin is used as is. kernel.org
+    # 403s some networks outright (the first end-to-end build died
+    # here on a machine it refuses), and a hash-pinned cache file
+    # is exactly as trustworthy as a fresh download.
+    if ! echo "$hash  $cache/fw-${path##*/}" | sha256sum -c --quiet - 2>/dev/null; then
+        curl -fsSL -o "$cache/fw-${path##*/}" \
+            "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/$path?h=$LINUX_FIRMWARE_TAG"
+    fi
     echo "$hash  $cache/fw-${path##*/}" | sha256sum -c --quiet - \
         || { echo "firmware.list: hash mismatch for $path" >&2; exit 1; }
     install -Dm644 "$cache/fw-${path##*/}" "$fstage/usr/lib/firmware/$path"
