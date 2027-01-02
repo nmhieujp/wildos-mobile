@@ -156,7 +156,9 @@ Architecture: arm64
 Maintainer: Wild OS <dev@wildos.invalid>
 Section: kernel
 Priority: optional
-Provides: wildos-firmware-sm7150
+Provides: wildos-firmware-sm7150, firmware-atheros, firmware-qcom-soc
+Conflicts: firmware-atheros, firmware-qcom-soc
+Replaces: firmware-atheros, firmware-qcom-soc
 Description: Firmware for Qualcomm sm7150 (Samsung Galaxy A71)
  The unsigned blobs in firmware.list from linux-firmware. The
  device-signed blobs come from the phone's own partitions at first
